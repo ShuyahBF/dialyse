@@ -189,3 +189,11 @@ Rappel des principales :
 - DONNÉES DE SANTÉ : aucun compte n'est créé ni rapproché par e-mail ; seul un compte DÉJÀ LIÉ (« Mon Compte » → Compte Google, connecté) ouvre une session par Google ; la liaison se retire avec le mot de passe (journalisée). Google remplace le mot de passe, PAS le second facteur : `auth.ouvrir_session` exige la double authentification (application ou WhatsApp) ; le code Google n'est consommé qu'à l'ouverture de la session.
 - ACTIVATION (propriétaire) : Google Cloud Console → « ID client OAuth » de type APPLICATION WEB, URI de redirection `https://api.looisdialyse.cloud/auth/google/retour` ; variables Render `GOOGLE_CLIENT_ID` et `GOOGLE_CLIENT_SECRET` (SECRET, saisi par le propriétaire, jamais dans le chat). Sans elles, le bouton n'apparaît pas.
 - Android : pont `ouvrirNavigateur` (adresses Google ou « /auth/google/ » seulement), retour par `dialyse://google?code=…` (`launchMode singleTask`, `onNewIntent` → `/connexion-google`). Site : `lib/google.js`, `pages/ConnexionGoogle.jsx`, `composants/GoogleCompte.jsx`.
+
+## Parallélisation automatique des traitements (règle du propriétaire, 12/12/2026 : « parallélise automatiquement tous traitements/tâches qui le peuvent »)
+- Tout traitement ou tâche dont les parties sont INDÉPENDANTES (lectures de base, comptages, appels à des services, calculs) est lancé EN PARALLÈLE dès sa conception : serveur Python = `asyncio.gather(...)` (avec `return_exceptions=True`
+  quand une lecture qui échoue ne doit pas casser les autres) ; jamais une suite de `await` l'un après l'autre quand rien ne les lie. Même principe côté site (`Promise.all`) et en tâche de fond (`asyncio.create_task`).
+- On ne parallélise PAS ce qui dépend d'un résultat précédent, ni des écritures qui doivent rester ordonnées (numérotation, solde, transaction) ; deux écritures sur la même fiche restent en série.
+- Un code existant que l'on retouche et qui enchaîne des lectures indépendantes est parallélisé au passage. Modèles : `backend/consignes_stats.py` (6 lectures ensemble), `routes/liluvine_wa_autoreply.py` (contexte du compte + RAG métier, base de connaissances + mémoire Qdrant, lectures de consignes).
+- Cette règle prolonge la règle 7 (chargement des pages et gros calculs) : elle vaut pour TOUTES les plateformes, existantes ou à venir.
+
