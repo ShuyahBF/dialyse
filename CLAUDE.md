@@ -197,3 +197,9 @@ Rappel des principales :
 - Un code existant que l'on retouche et qui enchaîne des lectures indépendantes est parallélisé au passage. Modèles : `backend/consignes_stats.py` (6 lectures ensemble), `routes/liluvine_wa_autoreply.py` (contexte du compte + RAG métier, base de connaissances + mémoire Qdrant, lectures de consignes).
 - Cette règle prolonge la règle 7 (chargement des pages et gros calculs) : elle vaut pour TOUTES les plateformes, existantes ou à venir.
 
+
+## Couleurs des libellés et des valeurs (règle du propriétaire, 31/12/2026)
+- Sur tout écran et page (web, WinForms, Android) : les TEXTES (libellés de champs, en-têtes de colonnes, intitulés) sont en BLEU NUIT (`#0A1E3D`)
+  et en GRAS ; les VALEURS des données (listes, champs de saisie, cellules de tableau) sont en NOIR. Les couleurs qui signalent un état (montant,
+  alerte, référence, ligne sélectionnée, onglet actif) restent. Mise en œuvre globale (feuille de style ou fonction unique) ; les écrans existants
+  suivent lot par lot, tout écran créé ou retouché applique la règle.
